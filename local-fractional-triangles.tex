@@ -1,0 +1,257 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[hmargin=27mm,vmargin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[hidelinks,pdfauthor={Qingyong Liu},
+pdftitle={A sharp local criterion for fractional triangle decompositions}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\HH}{\mathcal H}
+\setlength{\parindent}{1.3em}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries A sharp local criterion for fractional\\[3pt]
+triangle decompositions\par}
+\medskip
+{\large Qingyong Liu}\\[3pt]
+\small \href{https://orcid.org/0009-0005-9968-512X}{ORCID 0009-0005-9968-512X}
+\quad Preprint v1.0.0 \quad 26 December 2026
+\end{center}
+
+\begin{abstract}
+Let a family of permitted triangles be given in a finite simple graph.
+If every edge belongs to at least two thirds as many permitted triangles
+as the larger degree of its endpoints, then the graph has a fractional
+decomposition into permitted triangles. The constant is best possible.
+This proves the inclusion proposed by Delcourt, Lesgourgues and Postle
+for the region \(4d_1+3d_2\le 1\) and gives a short proof of the
+fractional Nash--Williams theorem. The proof uses a quartic penalty
+on weighted degrees and a local estimate at edges of zero weight.
+\end{abstract}
+
+\section{The local condition}
+Let \(G=(V,E)\) be a finite simple graph and let \(\HH\) be any subset
+of its triangles. Write \(D_v=\deg_G(v)\) and
+\(k_e=|\{T\in\HH:e\in E(T)\}|\). We use \(e\in T\) for edge incidence and \(v\in T\) for vertex incidence.
+A fractional decomposition assigns weights \(\phi_T\ge 0\) to
+\(T\in\HH\) with \(\sum_{T\ni e}\phi_T=1\) for each \(e\in E\).
+
+\begin{theorem}\label{thm:local}
+There is a fractional decomposition if
+\begin{equation}\label{eq:local}
+  3k_{uv}\ge 2\max\{D_u,D_v\}\qquad(uv\in E).
+\end{equation}
+The factor \(2/3\) in the lower bound on \(k_{uv}\) cannot be decreased.
+\end{theorem}
+
+Put \(n=|V|\). The missing codegree of \(uv\in E\) is
+\(m_{uv}=|N_G(u)\cap N_G(v)|-k_{uv}\). It counts forbidden triangles
+through \(uv\) among those present in \(G\).
+
+\begin{corollary}\label{cor:region}
+Suppose \(D_v\ge (1-d_1)n\) at every vertex and \(m_e\le d_2n\) on
+every edge, where \(d_1,d_2\ge 0\) and \(4d_1+3d_2\le 1\).
+Then \((G,\HH)\) admits a fractional decomposition, for every \(n\).
+\end{corollary}
+\begin{proof}
+Fix an edge \(uv\) with \(D_u\ge D_v\). As
+\(3(d_1+d_2)n\le (1-d_1)n\le D_u\), we have
+\[
+ k_{uv}\ge D_u+D_v-n-d_2n\ge D_u-(d_1+d_2)n\ge 2D_u/3.
+\]
+Apply Theorem~\ref{thm:local}.
+\end{proof}
+
+For \(d_2=0\), all triangles are permitted. Taking \(d_1=1/4\) recovers
+the fractional Nash--Williams theorem of Delcourt and Postle
+\cite[Theorem 1.4]{DP}. For general \(d_2\), the corollary gives the
+inclusion \(D_{1/4,1/3}\subseteq D^*\) proposed in
+\cite[Section 5.1]{DLP}.
+
+\newpage
+\section{The dual problem and a scalar estimate}
+The proof adapts the quartic optimization and scalar estimate from the tripartite
+argument in~\cite{Liu}. Here the variables range over the entire
+nonnegative orthant. This lets us use one optimality equation per
+edge. In particular, the auxiliary triangle weights below need to
+control only edges where that equation can have positive slack.
+
+\subsection*{Dual criterion}
+By separation of a finitely generated cone, it suffices to show that
+every \(c\in\mathbb R^E\) satisfies
+\begin{equation}\label{eq:dual}
+ \sum_{e\in T} c_e\le 0 \quad(T\in\HH)
+   \quad\Longrightarrow\quad \sum_{e\in E}c_e\le 0.
+\end{equation}
+Indeed, the desired decomposition expresses the all-ones vector as
+a nonnegative combination of the edge incidence vectors of permitted
+triangles. If this fails, a separating functional is nonpositive on
+each generator and positive on the all-ones vector.
+
+Fix \(c\) as on the left of~\eqref{eq:dual}. For \(x\ge 0\) on \(E\),
+write \(d_v(x)=\sum_{e\ni v}x_e\). Maximize
+\[
+ F(x)=\sum_e c_ex_e-\frac14\sum_v d_v(x)^4 .
+\]
+We may assume \(E\ne\varnothing\). As \(S=\sum_e x_e\) tends to infinity,
+\(F(x)\le S\max_e|c_e|-(2S/n)^4/4\) tends to minus infinity, so a
+maximum exists. Fix a maximizer and abbreviate \(d_v=d_v(x)\).
+The derivative in coordinate \(uv\) is \(c_{uv}-d_u^3-d_v^3\).
+It is nonpositive and is zero if \(x_{uv}>0\). Thus
+\begin{equation}\label{eq:slack}
+ s_{uv}:=d_u^3+d_v^3-c_{uv}\ge 0,\qquad s_{uv}x_{uv}=0.
+\end{equation}
+We need to show that the total slack is at least \(\sum_v D_vd_v^3\).
+
+\begin{lemma}\label{lem:local}
+For \(a,b\ge 0\) with \(a+b>0\), there are \(\alpha,\beta>0\)
+with \(a/\alpha+b/\beta\le 2\) such that for all \(t\ge 0\),
+\[
+ \frac{3(a^2+t^2)}{2(a^3+b^3+t^3)}\le\frac1\alpha,\qquad
+ \frac{3(b^2+t^2)}{2(a^3+b^3+t^3)}\le\frac1\beta.
+\]
+\end{lemma}
+\begin{proof}
+Choose the unique positive roots
+\(\alpha^3+3a^2\alpha=2(a^3+b^3)=\beta^3+3b^2\beta\).
+The first inequality follows from
+\[
+ 2(a^3+b^3+t^3)-3\alpha(a^2+t^2)=(t-\alpha)^2(2t+\alpha);
+\]
+the second follows by symmetry. Set \(p=a/\alpha,\ q=b/\beta\) and
+\(A(z)=2z^3/(1+3z^2)\). Then \(A(p)+A(q)=1\) by the root equations.
+Since \(A\) is strictly increasing on \([0,\infty)\) and \(A(2)>1\),
+we have \(p<2\). Direct expansion gives
+\[
+ A(p)+A(2-p)-1=
+ \frac{3(p-1)^4}{(1+3p^2)(1+3(2-p)^2)}\ge 0 .
+\]
+Hence \(A(2-p)\ge A(q)\), so \(p+q\le 2\).
+\end{proof}
+
+\newpage
+\section{Bounding the total slack}
+\begin{proof}[Proof of the sufficiency in Theorem~\ref{thm:local}]
+Keep the notation of Section 2. For each permitted triangle \(T\) put
+\(B_T=\sum_{v\in T}d_v^3\), where the sum is over its vertices.
+By~\eqref{eq:slack} and the triangle constraint on \(c\),
+\begin{equation}\label{eq:tri}
+ \sum_{e\in T}s_e=2B_T-\sum_{e\in T}c_e\ge 2B_T.
+\end{equation}
+Each vertex contributes twice because it lies on two edges of \(T\).
+To sum these inequalities, we want multipliers whose total at each
+edge with positive slack is at most one. We choose
+\begin{equation}\label{eq:w}
+ w_T=\frac{3}{4B_T}\sum_{uv\in T}x_{uv}(d_u^2+d_v^2)
+ \quad(B_T>0),\qquad w_T=0\quad(B_T=0).
+\end{equation}
+If \(B_T=0\), all three incident edge weights vanish, so in either
+case \(B_Tw_T\) equals three quarters of the numerator sum.
+The power \(2\) will give \(d_v^3\) upon summing \(x_{uv}d_v^2\)
+over the edges incident to \(v\).
+
+\medskip
+\noindent\textbf{Local upper bound.}
+Write \(L_e=\sum_{T\ni e}w_T\). Suppose \(x_{uv}=0\).
+If \(d_u=d_v=0\), all edge weights in every triangle on \(uv\)
+are zero, so \(L_{uv}=0\). Otherwise take \(a=d_u,\ b=d_v\) in
+Lemma~\ref{lem:local}. Its constants are independent of the third
+vertex \(z\). Applying the lemma with \(t=d_z\) gives
+\[
+ w_{uvz}\le \frac{x_{uz}}{2\alpha}+\frac{x_{vz}}{2\beta}.
+\]
+As \(z\) ranges over permitted completions, each edge \(uz\) and
+each edge \(vz\) occurs at most once. Nonnegativity therefore gives
+\[
+ L_{uv}\le \frac{d_u}{2\alpha}+\frac{d_v}{2\beta}\le 1 .
+\]
+This covers every edge with \(s_e>0\) by~\eqref{eq:slack}.
+
+\medskip
+\noindent\textbf{Summing the inequalities.}
+All multipliers are nonnegative. Using~\eqref{eq:tri}, then
+\eqref{eq:w} and finally the local assumption~\eqref{eq:local}, we obtain
+\begin{align*}
+ \sum_e s_e
+ &\ge \sum_e L_e s_e
+  =\sum_{T\in\HH}w_T\sum_{e\in T}s_e
+  \ge 2\sum_{T\in\HH}w_T B_T\\
+ &=\frac32\sum_{uv\in E}k_{uv}x_{uv}(d_u^2+d_v^2)\\
+ &\ge\sum_{uv\in E}x_{uv}(D_ud_u^2+D_vd_v^2)
+  =\sum_vD_vd_v^3 .
+\end{align*}
+Every edge in these sums is counted once. The last equality groups
+the two endpoint contributions separately. Consequently
+\[
+ \sum_{uv\in E} c_{uv}=\sum_vD_vd_v^3-\sum_e s_e\le 0 .
+\]
+This proves~\eqref{eq:dual} and hence sufficiency.
+\end{proof}
+
+\newpage
+\section{Sharpness and scope}
+\begin{proof}[Proof of sharpness in Theorem~\ref{thm:local}]
+Use Lee's construction as recorded in \cite[Proposition 4.2]{DLP}.
+Partition the vertices of \(K_{3q}\) into three sets of size \(q\ge 2\).
+Permit a triangle precisely when it has two or more vertices in the
+same set. An edge within a set has \(3q-2\) permitted completions.
+An edge between two sets can be completed only in those two sets
+and has \(2q-2\) choices. Thus
+\[
+ \min_{uv\in E}\frac{k_{uv}}{\max\{D_u,D_v\}}
+ =\frac{2q-2}{3q-1}\longrightarrow\frac23.
+\]
+Every permitted triangle uses at least one edge within a set.
+The total weight of a fractional decomposition would therefore be
+at most \(3\binom q2\), by summing the constraints on those edges.
+But summing over all edges forces total weight
+\[
+ \frac13\binom{3q}{2}=3\binom q2+q .
+\]
+This contradiction excludes every smaller universal constant.
+\end{proof}
+
+\noindent\textbf{Comparison with density conditions.}
+Delcourt, Lesgourgues and Postle \cite[Theorem 1.4]{DLP} proved
+fractional feasibility for sufficiently large orders under
+\(d_1/0.21+d_2/0.27\le 1\).
+Traverso Gianini \cite[Proposition 1.2]{TG} also treats perturbations
+of the edge demands in a region with intercepts \(137/637\) and
+\(137/500\) and positive slack.
+Corollary~\ref{cor:region} concerns unit demands and includes the boundary
+\(4d_1+3d_2=1\). Sharpness of the local constant does not determine
+the entire feasible region in the two density parameters.
+
+The local condition also applies to graphs of low minimum degree
+relative to their order. For instance, in a disjoint union of copies
+of \(K_4\) with all triangles permitted, every edge has two completions
+and both endpoints have degree three. Equality holds in~\eqref{eq:local}
+irrespective of the number of components.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{DP} M. Delcourt and L. Postle.
+A proof of Nash-Williams' conjecture.
+\href{https://arxiv.org/abs/2606.11178v1}{arXiv:2606.11178v1} (2026).
+\bibitem{DLP} M. Delcourt, T. Lesgourgues and L. Postle.
+Triangle decompositions of two-dimensional simplicial complexes.
+\href{https://arxiv.org/abs/2611.28360v1}{arXiv:2611.28360v1} (2026).
+\bibitem{Liu} Q. Liu.
+Fractional triangle decompositions of balanced tripartite graphs.
+\href{https://doi.org/10.5281/zenodo.25649775}{doi:10.5281/zenodo.25649775} (2026).
+\bibitem{TG} J. P. Traverso Gianini.
+Integral triangle decompositions in dense simplicial complexes.
+\href{https://doi.org/10.5281/zenodo.24611003}{doi:10.5281/zenodo.24611003} (2026).
+\end{thebibliography}
+
+\small\noindent\textbf{AI use.}
+The author provided a proposed extension of the AI-assisted proof
+in~\cite{Liu} to undirected graphs. OpenAI Codex developed the proof
+as presented here, drafted the paper and assisted with internal checks.
+This preprint has not undergone external peer review.
+
+\medskip
+\noindent\copyright\ 2026 Qingyong Liu.
+\href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International (CC BY 4.0).}
+\end{document}
