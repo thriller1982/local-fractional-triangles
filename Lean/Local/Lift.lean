@@ -66,6 +66,7 @@ omit [Fintype V] in
 @[simp] public theorem place_two (i : Fin 3) (a b c : V) :
     place i a b c (i+2) = c := by fin_cases i <;> simp [place]
 
+omit [Fintype V] in
 private theorem valid_place (hh : Permitted A H) (i : Fin 3) (a b c : V) :
     Valid H (place i a b c) ↔ H a b c = true := by
   constructor

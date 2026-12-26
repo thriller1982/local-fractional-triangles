@@ -119,7 +119,6 @@ private theorem charge_row (a : Point q) :
       rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
         ← Finset.mul_sum, one_class]
       simp [Point]
-      <;> ring
 
 private theorem no_lee (hq : 2 ≤ q) : ¬ Decomposes (adj (q := q)) lee := by
   rintro ⟨w,hw,hz,hrot,_,hcover⟩

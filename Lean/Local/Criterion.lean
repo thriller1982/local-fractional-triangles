@@ -51,6 +51,7 @@ public theorem local_criterion (A : V → V → Bool) (H : V → V → V → Boo
     (hk : ∀ a b, A a b = true →
       3 * completions H a b ≥ 2 * max (degree A a) (degree A b)) :
     Decomposes A H := by
+  classical
   have bal : (Lift.model hh).Circulation (fun _ => 1) := by
     rintro ⟨i,a⟩
     rw [Lift.model_tail]
