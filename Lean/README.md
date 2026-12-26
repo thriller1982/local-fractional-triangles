@@ -28,4 +28,4 @@ lake env lean Audit.lean
 lake comparator --paranoid --config comparator.json
 ```
 
-The final command requires a Linux environment with bubblewrap. [GitHub Actions](../.github/workflows/verify.yml) compares the definitions and statements, builds the project and checks the four axiom lists. The full Palomar preflight runs after these checks on the proof branch or by manual dispatch. It does not submit the project to the registry.
+The final command requires a Linux environment with bubblewrap. [GitHub Actions](../.github/workflows/verify.yml) compares the definitions and statements, builds the project and checks the four axiom lists. The full Palomar preflight runs after these checks on the proof and v1.1.0 release branches or by manual dispatch. It does not submit the project to the registry.

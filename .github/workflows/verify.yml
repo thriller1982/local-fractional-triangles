@@ -42,13 +42,13 @@ jobs:
 
   palomar-preflight:
     needs: lean
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/proof/local-fractional-triangles')
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/proof/local-fractional-triangles' || github.ref == 'refs/heads/release/v1.1.0'))
     uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@e6254aed82dfc3bace3b4a7109c2c29a1cca56e8
     with:
       repository: ${{ github.repository }}
       commit: ${{ github.sha }}
       pipeline_commit: e6254aed82dfc3bace3b4a7109c2c29a1cca56e8
-      request_id: loctri000002
+      request_id: loctri110001
       mode: full
       execution_profile: palomar-standard-v1
       options: '{"project_path":"Lean","comparator_config_path":"Lean/comparator.json","authorization_relationship":"I am a responsible author or maintainer"}'

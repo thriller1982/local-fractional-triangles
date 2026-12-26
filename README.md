@@ -1,6 +1,6 @@
 # A sharp local criterion for fractional triangle decompositions
 
-**Qingyong Liu** · [ORCID 0009-0005-9968-512X](https://orcid.org/0009-0005-9968-512X) · Preprint v1.0.0 · 26 December 2026
+**Qingyong Liu** · [ORCID 0009-0005-9968-512X](https://orcid.org/0009-0005-9968-512X) · [Version 1.1.0](https://doi.org/10.5281/zenodo.25658002) · 26 December 2026
 
 [Read the paper (PDF)](local-fractional-triangles.pdf) · [LaTeX source](local-fractional-triangles.tex)
 
@@ -20,12 +20,12 @@ The [tripartite preprint](https://doi.org/10.5281/zenodo.25649775) uses circulat
 
 ## Lean 4 verification
 
-The [Lean project](Lean/README.md) covers the four results above. The proof of sufficiency uses a three-copy lift and symmetrization of the earlier circulation argument. The manuscript gives a direct undirected proof.
+Version 1.1.0 adds [Lean proofs](Lean/README.md) of all four results above. The [original preprint](https://doi.org/10.5281/zenodo.25650754) and its LaTeX source are unchanged. The proof of sufficiency uses a three-copy lift and symmetrization of the earlier circulation argument. The manuscript gives a direct undirected proof.
 
 ## Rebuild and provenance
 
 Run `pdflatex local-fractional-triangles.tex` twice. The proof does not rely on a computer search.
 
-OpenAI Codex developed the proof as presented here, drafted the manuscript and assisted with internal checks. This preprint has not undergone external peer review.
+OpenAI Codex developed the proof as presented here, drafted the manuscript and assisted with internal checks. Codex wrote the Lean proofs using the earlier ChatGPT-assisted circulation formalization. This preprint has not undergone external peer review.
 
-© 2026 Qingyong Liu. The manuscript, source and documentation are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+© 2026 Qingyong Liu. The manuscript, Lean code, source and documentation are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
