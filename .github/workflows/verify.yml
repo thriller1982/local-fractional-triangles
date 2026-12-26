@@ -34,7 +34,9 @@ jobs:
         working-directory: Lean
         run: |
           set -euo pipefail
-          lake env lean -DwarningAsError=true Solution.lean
+          for source in Local/*.lean Solution.lean; do
+            lake env lean -DwarningAsError=true "$source"
+          done
           lake env lean Audit.lean | tee "$RUNNER_TEMP/axioms.txt"
           python3 ../verification/check.py "$RUNNER_TEMP/axioms.txt"
 
@@ -46,7 +48,7 @@ jobs:
       repository: ${{ github.repository }}
       commit: ${{ github.sha }}
       pipeline_commit: e6254aed82dfc3bace3b4a7109c2c29a1cca56e8
-      request_id: loctri000001
+      request_id: loctri000002
       mode: full
       execution_profile: palomar-standard-v1
       options: '{"project_path":"Lean","comparator_config_path":"Lean/comparator.json","authorization_relationship":"I am a responsible author or maintainer"}'

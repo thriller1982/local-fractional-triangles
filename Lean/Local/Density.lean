@@ -18,9 +18,11 @@ private theorem common_lower (A : V → V → Bool) (a b : V) :
       simp [degree, Finset.sum_sub_distrib, Finset.sum_add_distrib]
     _ ≤ _ := Finset.sum_le_sum fun z _ => by cases A a z <;> cases A b z <;> norm_num
 
+/-- The nonnegativity assumptions match the paper. The calculation below
+only needs the degree bound, the missing-codegree bound and the region inequality. -/
 public theorem density_region (A : V → V → Bool) (H : V → V → V → Bool)
     (ha : Simple A) (hh : Permitted A H)
-    (d₁ d₂ : ℝ) (hd₁ : 0 ≤ d₁) (hd₂ : 0 ≤ d₂) (hregion : 4*d₁ + 3*d₂ ≤ 1)
+    (d₁ d₂ : ℝ) (_hd₁ : 0 ≤ d₁) (_hd₂ : 0 ≤ d₂) (hregion : 4*d₁ + 3*d₂ ≤ 1)
     (hd : ∀ a, (1-d₁) * Fintype.card V ≤ degree A a)
     (hm : ∀ a b, A a b = true → missing A H a b ≤ d₂ * Fintype.card V) :
     Decomposes A H := by
