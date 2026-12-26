@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "LocalTriangles.local_criterion",
+    "LocalTriangles.factor_sharp",
+    "LocalTriangles.density_region",
+    "LocalTriangles.fractional_nash_williams"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

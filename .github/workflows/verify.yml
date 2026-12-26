@@ -1,0 +1,52 @@
+name: Lean verification
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      LEAN_NUM_THREADS: "4"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify release files and theorem statement
+        run: |
+          sha256sum --quiet -c SHA256SUMS.txt
+          python3 verification/check.py
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
+        with:
+          lake-package-directory: Lean
+          auto-config: "false"
+          use-mathlib-cache: "true"
+          use-github-cache: "false"
+          build: "true"
+          build-args: "Challenge Solution"
+      - name: Recheck the solution and audit four declarations
+        shell: bash
+        working-directory: Lean
+        run: |
+          set -euo pipefail
+          lake env lean -DwarningAsError=true Solution.lean
+          lake env lean Audit.lean | tee "$RUNNER_TEMP/axioms.txt"
+          python3 ../verification/check.py "$RUNNER_TEMP/axioms.txt"
+
+  palomar-preflight:
+    needs: lean
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/proof/local-fractional-triangles')
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@e6254aed82dfc3bace3b4a7109c2c29a1cca56e8
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: e6254aed82dfc3bace3b4a7109c2c29a1cca56e8
+      request_id: loctri000001
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"project_path":"Lean","comparator_config_path":"Lean/comparator.json","authorization_relationship":"I am a responsible author or maintainer"}'

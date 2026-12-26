@@ -1,0 +1,75 @@
+version: "v0.4"
+project:
+  name: "A sharp local criterion for fractional triangle decompositions"
+  description: >-
+    A local sufficient condition for fractional decomposition into permitted triangles,
+    its sharpness, the closed density region, and the fractional Nash-Williams theorem.
+  authors: ["Qingyong Liu"]
+  license: "CC-BY-4.0"
+  responsible_maintainers: ["Qingyong Liu"]
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C70"]
+sources:
+  - title: "A sharp local criterion for fractional triangle decompositions"
+    authors: ["Qingyong Liu"]
+    id: "https://github.com/thriller1982/local-fractional-triangles/blob/f3471ab67b625157b76f4907d507a1b979390a4b/local-fractional-triangles.pdf"
+    type: "preprint"
+    location: "https://github.com/thriller1982/local-fractional-triangles/blob/f3471ab67b625157b76f4907d507a1b979390a4b/local-fractional-triangles.pdf"
+    relationship: "formalizes"
+    note: "Preprint v1.0.0."
+    license: "CC-BY-4.0"
+related_formalizations: []
+status:
+  scope: >-
+    Four results including the optimal universal factor and the closed density region.
+    Four independent Challenge placeholders are excluded from the proof count.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+automation:
+  methods:
+    - method: "agent"
+      models: []
+      framework: "OpenAI Codex"
+      tool_setup: "Lean 4.37.0, Mathlib, GitHub Actions."
+      cost:
+        wall_time: "Not tracked."
+        spend_usd: "Not tracked."
+        hardware: "GitHub-hosted Linux."
+      prompting_notes: "Formalize all four results using the earlier circulation lemma."
+  spend_usd: "Not tracked."
+  notes: "Codex adapted the earlier ChatGPT-assisted tripartite formalization."
+fidelity:
+  divergences: >-
+    We prove sufficiency via a three-copy lift and symmetrization using the directed
+    circulation theorem from Qingyong Liu, DOI 10.5281/zenodo.25654564.
+    Sharpness uses Lee's construction from the paper.
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: "The verification workflow covers the four statements. No external or registry review."
+alignment:
+  namespace: "LocalTriangles"
+  statements:
+    - source: "Theorem 1, sufficiency"
+      lean: "LocalTriangles.local_criterion"
+      module: "Local.Criterion"
+      status: "proved"
+      note: "Arbitrary families of permitted triangles."
+    - source: "Theorem 1, sharpness"
+      lean: "LocalTriangles.factor_sharp"
+      module: "Local.Sharpness"
+      status: "proved"
+      note: "Arbitrarily large counterexamples for each smaller constant."
+    - source: "Corollary 2"
+      lean: "LocalTriangles.density_region"
+      module: "Local.Density"
+      status: "proved"
+      note: "Includes equality at the boundary."
+    - source: "Fractional Nash-Williams consequence of Corollary 2"
+      lean: "LocalTriangles.fractional_nash_williams"
+      module: "Local.Density"
+      status: "proved"
+      note: "All triangles permitted."
+acknowledgements: "Lean, Mathlib and the Palomar tooling."

@@ -18,6 +18,10 @@ For an n-vertex graph with minimum degree at least (1 − d₁)n and at most d�
 
 The [tripartite preprint](https://doi.org/10.5281/zenodo.25649775) uses circulations and partite degrees. Here we optimize over all nonnegative edge weights and use ordinary degrees. The respective degree hypotheses are different.
 
+## Lean 4 verification
+
+The [Lean project](Lean/README.md) covers the four results above. The proof of sufficiency uses a three-copy lift and symmetrization of the earlier circulation argument. The manuscript gives a direct undirected proof.
+
 ## Rebuild and provenance
 
 Run `pdflatex local-fractional-triangles.tex` twice. The proof does not rely on a computer search.
