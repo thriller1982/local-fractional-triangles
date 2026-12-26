@@ -54,12 +54,15 @@ private theorem fin3_ext_from_cyclic {B : Type} (f g : Fin 3 → B) (i : Fin 3)
 @[expose] public def place (i : Fin 3) (a b c : V) (j : Fin 3) : V :=
   if j=i then a else if j=i+1 then b else c
 
+omit [Fintype V] in
 @[simp] public theorem place_zero (i : Fin 3) (a b c : V) :
     place i a b c i = a := by simp [place]
 
+omit [Fintype V] in
 @[simp] public theorem place_one (i : Fin 3) (a b c : V) :
     place i a b c (i+1) = b := by fin_cases i <;> simp [place]
 
+omit [Fintype V] in
 @[simp] public theorem place_two (i : Fin 3) (a b c : V) :
     place i a b c (i+2) = c := by fin_cases i <;> simp [place]
 
@@ -194,18 +197,19 @@ public theorem marginal (hh : Permitted A H) (w : Face H → ℝ)
     (cover : ∀ e, (model hh).edgeLoad w e = 1)
     (i : Fin 3) (a b : V) :
     (∑ c, extendWeight w (place i a b c)) = if A a b then 1 else 0 := by
+  let : DecidableEq (Arc A) := Classical.decEq _
   by_cases he : A a b = true
-  · rw [if_pos he]
+  · rw [ite_eq_left he]
     let e : Arc A := ⟨(i,a,b),he⟩
     rw [← cover e, edgeLoad_occ]
-    rw [Fintype.sum_equiv (completionEquiv hh e) (fun p => w p.val.1)
+    refine Eq.trans ?_ (Fintype.sum_equiv (completionEquiv hh e) (fun p => w p.val.1)
       (fun c => extendWeight w (place i a b c.val)) (fun p => by
       have h := (completionEquiv hh e).left_inv p
       have hp := congrArg (fun u : (model hh).Occ e => w u.val.1) h.symm
       have hq := ((completionEquiv hh e).symm ((completionEquiv hh e) p)).val.1.property
       have hq' : Valid H (place i a b ((completionEquiv hh e) p).val) := hq
-      rw [extendWeight, dif_pos hq']
-      exact hp)]
+      rw [extendWeight, dite_eq_left hq']
+      exact hp)).symm
     rw [← Finset.sum_subtype (Finset.univ.filter (fun c : V => H a b c = true))
       (by simp [e]) (fun c => extendWeight w (place i a b c)), Finset.sum_filter]
     refine Finset.sum_congr rfl (fun c _ => ?_)
@@ -213,7 +217,7 @@ public theorem marginal (hh : Permitted A H) (w : Face H → ℝ)
     · simp [hc]
     · have hn := mt (valid_place hh i a b c).1 hc
       simp [hc, extendWeight, hn]
-  · rw [if_neg he]
+  · rw [ite_eq_right he]
     apply Finset.sum_eq_zero
     intro c _
     have hn : ¬ Valid H (place i a b c) :=

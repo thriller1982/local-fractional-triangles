@@ -42,8 +42,11 @@ private theorem valid_lee (q : ℕ) : Permitted (adj (q := q)) lee := by
 
 private theorem one_class (q : ℕ) (i : Fin 3) :
     (∑ z : Point q, if z.1 = i then (1 : ℝ) else 0) = q := by
-  rw [Fintype.sum_prod_type]
-  simp
+  rw [Fintype.sum_prod_type, Finset.sum_eq_single i]
+  · simp
+  · intro j _ hji
+    simp [hji]
+  · simp
 
 private theorem point_degree (a : Point q) : degree adj a = 3*(q : ℝ) - 1 := by
   calc
@@ -72,23 +75,24 @@ private theorem lee_lower (a b : Point q) (he : adj a b = true) :
       rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, Finset.sum_add_distrib,
         one_class, one_class]
       simp
-      <;> ring
+      ring
     _ ≤ _ := by
       unfold completions
       apply Finset.sum_le_sum
       intro z _
       have bound : (if z.1 = a.1 then (1 : ℝ) else 0) +
           (if z.1 = i then 1 else 0) ≤ 1 := by
-        split_ifs <;> norm_num <;> grind
+        split_ifs <;> norm_num
+        grind
       by_cases h : lee a b z = true
-      · rw [if_pos h]
+      · rw [ite_eq_left h]
         split_ifs at bound ⊢ <;> linarith
-      · rw [if_neg h]
+      · rw [ite_eq_right h]
         by_cases hza : z = a
-        · rw [if_pos hza]
+        · rw [ite_eq_left hza]
           split_ifs at bound ⊢ <;> linarith
         by_cases hzb : z = b
-        · rw [if_pos hzb]
+        · rw [ite_eq_left hzb]
           split_ifs at bound ⊢ <;> linarith
         have hno : z.1 ≠ a.1 ∧ z.1 ≠ i := by
           simp only [lee, decide_eq_true_eq] at h
@@ -109,8 +113,8 @@ private theorem charge_row (a : Point q) :
       by_cases h : b = a
       · subst b
         norm_num [charge, adj]
-      · simp only [adj, decide_eq_true_eq, Ne.symm h, if_true, h, if_false, charge]
-        split <;> norm_num
+      · have hab : a ≠ b := Ne.symm h
+        by_cases hs : b.1 = a.1 <;> norm_num [charge, adj, h, hab, hs]
     _ = _ := by
       rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
         ← Finset.mul_sum, one_class]
@@ -158,7 +162,8 @@ private theorem no_lee (hq : 2 ≤ q) : ¬ Decomposes (adj (q := q)) lee := by
       apply mul_nonpos_of_nonpos_of_nonneg _ (hw a b z)
       simp only [lee, decide_eq_true_eq] at h
       unfold charge
-      split_ifs <;> norm_num <;> grind
+      split_ifs <;> norm_num
+      grind
   simp only [add_mul, Finset.sum_add_distrib, h₁, h₂, h₃] at hn
   linarith
 
