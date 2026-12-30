@@ -5,9 +5,9 @@ authors:
   - family-names: Liu
     given-names: Qingyong
     orcid: "https://orcid.org/0009-0005-9968-512X"
-version: 1.1.0
-doi: "10.5281/zenodo.25658002"
-date-released: 2026-12-26
+version: 1.2.0
+doi: "10.5281/zenodo.25650753"
+date-released: 2026-12-30
 license: CC-BY-4.0
 preferred-citation:
   type: unpublished
@@ -17,5 +17,5 @@ preferred-citation:
       given-names: Qingyong
       orcid: "https://orcid.org/0009-0005-9968-512X"
   year: 2026
-  doi: "10.5281/zenodo.25658002"
-  notes: "Version 1.1.0 includes the unchanged original preprint and four Lean proofs."
+  doi: "10.5281/zenodo.25650753"
+  notes: "Version 1.2.0 adds the fractional Steiner triple system threshold and its Lean proof. The DOI identifies the series."

@@ -17,7 +17,7 @@ triangle decompositions\par}
 \medskip
 {\large Qingyong Liu}\\[3pt]
 \small \href{https://orcid.org/0009-0005-9968-512X}{ORCID 0009-0005-9968-512X}
-\quad Preprint v1.0.0 \quad 26 December 2026
+\quad Preprint v1.2.0 \quad 30 December 2026
 \end{center}
 
 \begin{abstract}
@@ -27,7 +27,9 @@ as the larger degree of its endpoints, then the graph has a fractional
 decomposition into permitted triangles. The constant is best possible.
 This proves the inclusion proposed by Delcourt, Lesgourgues and Postle
 for the region \(4d_1+3d_2\le 1\) and gives a short proof of the
-fractional Nash--Williams theorem. The proof uses a quartic penalty
+fractional Nash--Williams theorem. We also establish Lee's conjecture
+that the fractional Steiner triple system threshold is \(2/3\).
+The proof uses a quartic penalty
 on weighted degrees and a local estimate at edges of zero weight.
 \end{abstract}
 
@@ -230,6 +232,46 @@ of \(K_4\) with all triangles permitted, every edge has two completions
 and both endpoints have degree three. Equality holds in~\eqref{eq:local}
 irrespective of the number of components.
 
+\section{The fractional Steiner triple system threshold}
+For a 3-uniform hypergraph \(\HH\) on \(n\) vertices, let \(G=\partial\HH\)
+be its shadow. A pair is an edge of \(G\) exactly when some triple of
+\(\HH\) contains it. The essential minimum codegree is the minimum
+of \(k_e\) over these edges. A fractional Steiner triple system here
+means a fractional decomposition of \(G\) using the triples of \(\HH\).
+
+Following Zheng \cite[Definition 1.11]{Zheng}, fix \(0\le\varepsilon<1\).
+Let \(\theta^{f}_{\rm STS}(\varepsilon)\) be the infimum of the
+\(c\in[0,1]\) for which every sufficiently large such hypergraph with
+\[
+  \delta(G)\ge(1-\varepsilon)(n-1),\qquad
+  k_e\ge c(n-2)\quad(e\in E(G))
+\]
+admits a fractional Steiner triple system. Write
+\(\theta^*_{\rm STS}=\lim_{\varepsilon\downarrow0}
+\theta^{f}_{\rm STS}(\varepsilon)\).
+
+\begin{corollary}\label{cor:sts}
+For every \(0\le\varepsilon<1\),
+\(\theta^{f}_{\rm STS}(\varepsilon)=2/3\).
+In particular \(\theta^*_{\rm STS}=2/3\), as conjectured by Lee
+\cite[Conjecture 5.1]{Zheng}.
+\end{corollary}
+\begin{proof}
+Fix \(c>2/3\). For all sufficiently large \(n\),
+\(3c(n-2)\ge 2(n-1)\). As every degree is at most \(n-1\),
+Theorem~\ref{thm:local} applies even without the shadow minimum
+degree assumption.
+
+Conversely, Lee's construction in the sharpness proof has complete
+shadow for \(q\ge2\). Its essential minimum codegree divided by
+\(n-2\) is \((2q-2)/(3q-2)\), which tends to \(2/3\) from below.
+For each \(c<2/3\) it therefore gives arbitrarily large counterexamples
+for every allowed \(\varepsilon\).
+\end{proof}
+This improves the upper bound \(0.73\) in \cite[Corollary 1.5]{DLP}.
+The infimum statement does not assert sufficiency at \(c=2/3\)
+for the normalization \(n-2\). It concerns fractional weights only.
+
 \begin{thebibliography}{9}\small\raggedright
 \bibitem{DP} M. Delcourt and L. Postle.
 A proof of Nash-Williams' conjecture.
@@ -243,6 +285,9 @@ Fractional triangle decompositions of balanced tripartite graphs.
 \bibitem{TG} J. P. Traverso Gianini.
 Integral triangle decompositions in dense simplicial complexes.
 \href{https://doi.org/10.5281/zenodo.24611003}{doi:10.5281/zenodo.24611003} (2026).
+\bibitem{Zheng} M. Zheng.
+Codegree conditions for (fractional) Steiner triple systems.
+\href{https://arxiv.org/abs/2411.07981}{arXiv:2411.07981} (2024).
 \end{thebibliography}
 
 \small\noindent\textbf{AI use.}

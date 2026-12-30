@@ -15,11 +15,11 @@ allowed = {"propext", "Classical.choice", "Quot.sound"}
 
 def check_sources():
     for ext, digest in {
-        "pdf": "feab8cd66bba6167dc34710f0fb7970c227a0341bed88da76545160aa856f9e0",
-        "tex": "7fa134df7a165e2adb192d1d0326ebd55628a036117bc2ae3aacb6fbacc3a80b",
+        "pdf": "e0d01ee1fed59bc70798d094e8e299fd62449cad54cf28348b7625d40dbbc74d",
+        "tex": "71e19610a8dd5465b8649c45cf39d3aff6dd910ba251ffcef6d73f25e621c994",
     }.items():
         if sha256((root / f"local-fractional-triangles.{ext}").read_bytes()).hexdigest() != digest:
-            raise SystemExit(f"Original {ext} changed")
+            raise SystemExit(f"Release {ext} changed")
     config = json.loads((lean / "comparator.json").read_text(encoding="utf-8"))
     if (config["challenge_module"] != "Challenge" or config["solution_module"] != "Solution"
             or config["theorem_names"] != ["LocalTriangles." + n for n in targets]
