@@ -1,6 +1,6 @@
 module
 
-public import Local.Setup
+public import Local.Criterion
 import Mathlib.Tactic
 
 open scoped BigOperators
@@ -184,6 +184,59 @@ public theorem factor_sharp (r : ℝ) (hr : r < 2/3) (N : ℕ) :
   intro a b he
   rw [point_degree,point_degree,max_self]
   linarith [lee_lower a b he]
+
+/-- The admissible constants form an open cut at 2/3 for each shadow density. -/
+public theorem fractional_sts_threshold (ε c : ℝ) (he : 0 ≤ ε) (_he' : ε < 1) :
+    (∃ N : ℕ, ∀ (W : Type) [Fintype W], N ≤ Fintype.card W →
+      ∀ (A : W → W → Bool) (H : W → W → W → Bool),
+      Simple A → Permitted A H →
+      (∀ a b, A a b = true → ∃ z, H a b z = true) →
+      (∀ a, (1 - ε) * ((Fintype.card W : ℝ) - 1) ≤ degree A a) →
+      (∀ a b, A a b = true → c * ((Fintype.card W : ℝ) - 2) ≤ completions H a b) →
+      Decomposes A H) ↔ 2 / 3 < c := by
+  constructor
+  · rintro ⟨N, hN⟩
+    by_contra! hc
+    let q := N + 2
+    have hq : 2 ≤ q := by unfold q; omega
+    have hqr : (2 : ℝ) ≤ q := by exact_mod_cast hq
+    have hcard : Fintype.card (Point q) = 3 * q := by simp [Point]
+    have hsize : N ≤ Fintype.card (Point q) := by rw [hcard]; unfold q; omega
+    apply no_lee hq
+    apply hN (Point q) hsize adj lee (simple_adj q) (valid_lee q)
+    · intro a b hab
+      by_contra! hn
+      have hz : completions lee a b = 0 := by
+        unfold completions
+        apply Finset.sum_eq_zero
+        intro z _
+        exact if_neg (hn z)
+      linarith [lee_lower a b hab]
+    · intro a
+      rw [point_degree, hcard]
+      push_cast
+      nlinarith [mul_nonneg he (show 0 ≤ 3 * (q : ℝ) - 1 by linarith)]
+    · intro a b hab
+      rw [hcard]
+      push_cast
+      have h := mul_le_mul_of_nonneg_right hc (show 0 ≤ 3 * (q : ℝ) - 2 by linarith)
+      linarith [lee_lower a b hab]
+  · intro hc
+    have hp : 0 < 3*c - 2 := by linarith
+    obtain ⟨N,hN⟩ := exists_nat_gt (6*c / (3*c - 2))
+    refine ⟨N, ?_⟩
+    intro W inst hsize A H ha hh _ _ hk
+    have hn : (N : ℝ) ≤ Fintype.card W := by exact_mod_cast hsize
+    have h := (div_lt_iff₀ hp).mp (lt_of_lt_of_le hN hn)
+    have hd (a : W) : degree A a ≤ (Fintype.card W : ℝ) := by
+      calc
+        _ ≤ ∑ _z : W, (1 : ℝ) := by
+          unfold degree
+          exact Finset.sum_le_sum fun z _ => by cases A a z <;> norm_num
+        _ = _ := by simp
+    apply local_criterion A H ha hh
+    intro a b hab
+    linarith [hk a b hab, max_le (hd a) (hd b)]
 
 end
 

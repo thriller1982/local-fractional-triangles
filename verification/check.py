@@ -7,7 +7,8 @@ import sys
 root = Path(__file__).resolve().parents[1]
 lean = root / "Lean"
 targets = {"local_criterion": "Criterion", "factor_sharp": "Sharpness",
-           "density_region": "Density", "fractional_nash_williams": "Density"}
+           "density_region": "Density", "fractional_nash_williams": "Density",
+           "fractional_sts_threshold": "Sharpness"}
 names = set(targets)
 allowed = {"propext", "Classical.choice", "Quot.sound"}
 

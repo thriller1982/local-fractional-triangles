@@ -5,7 +5,8 @@
     "LocalTriangles.local_criterion",
     "LocalTriangles.factor_sharp",
     "LocalTriangles.density_region",
-    "LocalTriangles.fractional_nash_williams"
+    "LocalTriangles.fractional_nash_williams",
+    "LocalTriangles.fractional_sts_threshold"
   ],
   "definition_names": [],
   "permitted_axioms": [
