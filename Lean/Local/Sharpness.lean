@@ -185,8 +185,9 @@ public theorem factor_sharp (r : ℝ) (hr : r < 2/3) (N : ℕ) :
   rw [point_degree,point_degree,max_self]
   linarith [lee_lower a b he]
 
-/-- The admissible constants form an open cut at 2/3 for each shadow density. -/
-public theorem fractional_sts_threshold (ε c : ℝ) (he : 0 ≤ ε) (_he' : ε < 1) :
+/-- Characterization on both sides of the infimum, without asserting endpoint feasibility. -/
+public theorem fractional_sts_threshold (ε c : ℝ) (he : 0 ≤ ε) (_he' : ε < 1)
+    (hne : c ≠ 2 / 3) :
     (∃ N : ℕ, ∀ (W : Type) [Fintype W], N ≤ Fintype.card W →
       ∀ (A : W → W → Bool) (H : W → W → W → Bool),
       Simple A → Permitted A H →
@@ -197,7 +198,11 @@ public theorem fractional_sts_threshold (ε c : ℝ) (he : 0 ≤ ε) (_he' : ε 
   constructor
   · rintro ⟨N, hN⟩
     by_contra! hc
-    let q := N + 2
+    have hpos : 0 < 2 - 3*c := by have := lt_of_le_of_ne hc hne; linarith
+    obtain ⟨k,hk⟩ := exists_nat_gt ((2 - 2*c) / (2 - 3*c))
+    let q := k + N + 2
+    have hlarge : (k : ℝ) ≤ q := by exact_mod_cast (show k ≤ q by unfold q; omega)
+    have hslack := (div_lt_iff₀ hpos).mp (lt_of_lt_of_le hk hlarge)
     have hq : 2 ≤ q := by unfold q; omega
     have hqr : (2 : ℝ) ≤ q := by exact_mod_cast hq
     have hcard : Fintype.card (Point q) = 3 * q := by simp [Point]
@@ -210,7 +215,7 @@ public theorem fractional_sts_threshold (ε c : ℝ) (he : 0 ≤ ε) (_he' : ε 
         unfold completions
         apply Finset.sum_eq_zero
         intro z _
-        exact if_neg (hn z)
+        simp [hn z]
       linarith [lee_lower a b hab]
     · intro a
       rw [point_degree, hcard]
@@ -219,7 +224,6 @@ public theorem fractional_sts_threshold (ε c : ℝ) (he : 0 ≤ ε) (_he' : ε 
     · intro a b hab
       rw [hcard]
       push_cast
-      have h := mul_le_mul_of_nonneg_right hc (show 0 ≤ 3 * (q : ℝ) - 2 by linarith)
       linarith [lee_lower a b hab]
   · intro hc
     have hp : 0 < 3*c - 2 := by linarith
