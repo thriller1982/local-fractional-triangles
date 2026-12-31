@@ -313,12 +313,13 @@ private theorem row_sub {V : Type} [Fintype V] [DecidableEq V] (f : V → ℝ) (
   · simp [h,full]
   · simp [full,h,Ne.symm h]
 
+set_option linter.unusedTactic false in
 private theorem ext_no (hq : 1 ≤ q) (hs : s ≤ 2) :
     ¬ Decomposes (full (V := Extended q s)) extH := by
   apply certificate extH extCost
   · intro a b z h
     cases a <;> cases b <;> cases z <;> simp [extH,lee] at h <;>
-      norm_num [extCost,charge] <;> first | (split_ifs <;> norm_num; grind) | omega
+      norm_num [extCost,charge] <;> first | (split_ifs <;> norm_num <;> grind) | omega
   · have old (x : Point q) :
         (∑ b : Extended q s, extCost (.inl x) b * (if full (.inl x) b then 1 else 0 : ℝ))
           = 4 - (s : ℝ) := by
