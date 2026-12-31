@@ -185,9 +185,164 @@ public theorem factor_sharp (r : ℝ) (hr : r < 2/3) (N : ℕ) :
   rw [point_degree,point_degree,max_self]
   linarith [lee_lower a b he]
 
-/-- Characterization on both sides of the infimum, without asserting endpoint feasibility. -/
-public theorem fractional_sts_threshold (ε c : ℝ) (he : 0 ≤ ε) (_he' : ε < 1)
-    (hne : c ≠ 2 / 3) :
+private def full {V : Type} [DecidableEq V] (a b : V) : Bool := decide (a ≠ b)
+
+private theorem full_simple (V : Type) [Fintype V] [DecidableEq V] :
+    Simple (full (V := V)) := by
+  constructor
+  · intro a b
+    simp [full, ne_comm]
+  · intro a
+    simp [full]
+
+private theorem full_deg {V : Type} [Fintype V] [DecidableEq V] (a : V) :
+    degree full a = (Fintype.card V : ℝ) - 1 := by
+  calc
+    _ = ∑ z : V, ((1 : ℝ) - if z = a then 1 else 0) := by
+      apply Finset.sum_congr rfl
+      intro z _
+      by_cases h : z = a
+      · simp [full,h]
+      · simp [full,h,Ne.symm h]
+    _ = _ := by simp [Finset.sum_sub_distrib]
+
+private theorem certificate {V : Type} [Fintype V] [DecidableEq V]
+    (H : V → V → V → Bool) (cost : V → V → ℝ)
+    (ht : ∀ a b z, H a b z = true → cost a b + cost b z + cost z a ≤ 0)
+    (hf : 0 < ∑ a, ∑ b, cost a b * (if full a b then 1 else 0 : ℝ)) :
+    ¬ Decomposes full H := by
+  rintro ⟨w,hw,hz,hrot,_,hcover⟩
+  let F := ∑ a, ∑ b, cost a b * (if full a b then 1 else 0 : ℝ)
+  have hF : 0 < F := hf
+  have h₁ : (∑ a, ∑ b, ∑ z, cost a b * w a b z) = F := by
+    simp only [← Finset.mul_sum, hcover, F]
+  have h₂ : (∑ a, ∑ b, ∑ z, cost b z * w a b z) = F := by
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro b _
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro z _
+    rw [← Finset.mul_sum, ← hcover b z]
+    apply congrArg (fun x : ℝ => cost b z * x)
+    exact Finset.sum_congr rfl fun a _ => hrot a b z
+  have h₃ : (∑ a, ∑ b, ∑ z, cost z a * w a b z) = F := by
+    conv_lhs =>
+      arg 2; intro a
+      rw [Finset.sum_comm]
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro z _
+    apply Finset.sum_congr rfl
+    intro a _
+    rw [← Finset.mul_sum, ← hcover z a]
+    apply congrArg (fun x : ℝ => cost z a * x)
+    exact Finset.sum_congr rfl fun b _ => (hrot z a b).symm
+  have hn : (∑ a, ∑ b, ∑ z, (cost a b + cost b z + cost z a)*w a b z) ≤ 0 := by
+    refine Finset.sum_nonpos fun a _ => Finset.sum_nonpos fun b _ =>
+      Finset.sum_nonpos fun z _ => ?_
+    cases h : H a b z with
+    | false => simp [hz a b z h]
+
+    | true => exact mul_nonpos_of_nonpos_of_nonneg (ht a b z h) (hw a b z)
+  simp only [add_mul, Finset.sum_add_distrib, h₁, h₂, h₃] at hn
+  linarith
+
+private abbrev Extended (q s : ℕ) := Sum (Point q) (Fin s)
+variable {s : ℕ}
+
+private def extH (a b z : Extended q s) : Bool :=
+  match a,b,z with
+  | .inl x,.inl y,.inl t => lee x y t
+  | _,_,_ => decide (a ≠ b ∧ b ≠ z ∧ z ≠ a)
+
+private def extCost (a b : Extended q s) : ℝ :=
+  match a,b with
+  | .inl x,.inl y => 2 * charge x y
+  | .inr _,.inr _ => 2
+  | _,_ => -1
+
+private theorem ext_valid (q s : ℕ) :
+    Permitted (full (V := Extended q s)) extH := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro a b z
+    apply Bool.eq_iff_iff.mpr
+    cases a <;> cases b <;> cases z <;> simp [extH,lee] <;> grind
+  · intro a b z
+    apply Bool.eq_iff_iff.mpr
+    cases a <;> cases b <;> cases z <;> simp [extH,lee] <;> grind
+  · intro a b z h
+    cases a <;> cases b <;> cases z <;> simp [extH,lee,full] at * <;> grind
+
+private theorem ext_lower (a b : Extended q s) (hab : full a b = true) :
+    2*(q : ℝ) - 2 + s ≤ completions extH a b := by
+  by_cases ho : ∃ x y : Point q, a = .inl x ∧ b = .inl y
+  · obtain ⟨x,y,rfl,rfl⟩ := ho
+    have hxy : x ≠ y := by simpa [full] using hab
+    have hl := lee_lower x y (by simpa [adj] using hxy)
+    unfold completions
+    rw [Fintype.sum_sum_type]
+    have eq : (∑ i : Fin s, if extH (.inl x) (.inl y) (.inr i) then (1 : ℝ) else 0) = s := by
+      simp [extH,hxy]
+    rw [eq]
+    exact add_le_add hl le_rfl
+  have hn : a ≠ b := of_decide_eq_true hab
+  have eq : completions extH a b = degree full a - 1 := by
+    unfold completions degree
+    conv_rhs => rhs; rw [← show (∑ z, if z = b then (1 : ℝ) else 0) = 1 by simp]
+    rw [← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro z _
+    have eqH : extH a b z = decide (a ≠ b ∧ b ≠ z ∧ z ≠ a) := by
+      cases a <;> cases b <;> simp [extH] at * <;> grind
+    rw [eqH]
+    by_cases h : z = b
+    · simp [h,full,hn]
+    · simp [full,h,Ne.symm h,hn,ne_comm]
+  rw [eq,full_deg]
+  simp [Extended,Point]
+  <;> linarith [Nat.cast_nonneg (α := ℝ) q]
+
+private theorem row_sub {V : Type} [Fintype V] [DecidableEq V] (f : V → ℝ) (a : V) :
+    (∑ b, f b * (if full a b then 1 else 0 : ℝ)) = (∑ b, f b) - f a := by
+  conv_rhs => rhs; rw [← show (∑ b, if b = a then f a else 0) = f a by simp]
+  rw [← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro b _
+  by_cases h : b = a
+  · simp [h,full]
+  · simp [full,h,Ne.symm h]
+
+private theorem ext_no (hq : 1 ≤ q) (hs : s ≤ 2) :
+    ¬ Decomposes (full (V := Extended q s)) extH := by
+  apply certificate extH extCost
+  · intro a b z h
+    have pigeon (i j k : Fin s) : i = j ∨ j = k ∨ k = i := by omega
+    cases a <;> cases b <;> cases z <;> simp [extH,lee] at h <;>
+      norm_num [extCost,charge] <;> split_ifs <;> norm_num <;> grind
+  · have old (x : Point q) :
+        (∑ b : Extended q s, extCost (.inl x) b * (if full (.inl x) b then 1 else 0 : ℝ))
+          = 4 - (s : ℝ) := by
+      rw [Fintype.sum_sum_type]
+      have hr := charge_row x
+      simp [adj] at hr
+      simp [extCost,full,mul_assoc, ← Finset.mul_sum]
+      <;> linarith
+    have newrow (i : Fin s) :
+        (∑ b : Extended q s, extCost (.inr i) b * (if full (.inr i) b then 1 else 0 : ℝ))
+          = -3*(q : ℝ) + 2*s - 2 := by
+      rw [row_sub, Fintype.sum_sum_type]
+      simp [extCost, Point]
+      <;> ring
+    rw [Fintype.sum_sum_type]
+    simp only [old,newrow,Finset.sum_const,Finset.card_univ,nsmul_eq_mul]
+    have hqr : (1 : ℝ) ≤ q := by exact_mod_cast hq
+    simp only [Point,Fintype.card_prod,Fintype.card_fin]
+    push_cast
+    interval_cases s <;> norm_num <;> linarith
+
+/-- The endpoint fails even with complete shadow. -/
+public theorem fractional_sts_threshold (ε c : ℝ) (he : 0 ≤ ε) (_he' : ε < 1) :
     (∃ N : ℕ, ∀ (W : Type) [Fintype W], N ≤ Fintype.card W →
       ∀ (A : W → W → Bool) (H : W → W → W → Bool),
       Simple A → Permitted A H →
@@ -198,33 +353,32 @@ public theorem fractional_sts_threshold (ε c : ℝ) (he : 0 ≤ ε) (_he' : ε 
   constructor
   · rintro ⟨N, hN⟩
     by_contra! hc
-    have hpos : 0 < 2 - 3*c := by have := lt_of_le_of_ne hc hne; linarith
-    obtain ⟨k,hk⟩ := exists_nat_gt ((2 - 2*c) / (2 - 3*c))
-    let q := k + N + 2
-    have hlarge : (k : ℝ) ≤ q := by exact_mod_cast (show k ≤ q by unfold q; omega)
-    have hslack := (div_lt_iff₀ hpos).mp (lt_of_lt_of_le hk hlarge)
-    have hq : 2 ≤ q := by unfold q; omega
-    have hqr : (2 : ℝ) ≤ q := by exact_mod_cast hq
-    have hcard : Fintype.card (Point q) = 3 * q := by simp [Point]
-    have hsize : N ≤ Fintype.card (Point q) := by rw [hcard]; unfold q; omega
-    apply no_lee hq
-    apply hN (Point q) hsize adj lee (simple_adj q) (valid_lee q)
+    let q := N + 2
+    have hq : 1 ≤ q := by unfold q; omega
+    have hqr : (1 : ℝ) ≤ q := by exact_mod_cast hq
+    have hcard : Fintype.card (Extended q 2) = 3*q+2 := by simp [Extended,Point]
+    have hsize : N ≤ Fintype.card (Extended q 2) := by rw [hcard]; unfold q; omega
+    apply ext_no hq (le_refl 2)
+    apply hN (Extended q 2) hsize full extH (full_simple _) (ext_valid q 2)
     · intro a b hab
       by_contra! hn
-      have hz : completions lee a b = 0 := by
+      have hz : completions extH a b = 0 := by
         unfold completions
         apply Finset.sum_eq_zero
         intro z _
         simp [hn z]
-      linarith [lee_lower a b hab]
+      have hl := ext_lower a b hab
+      push_cast at hl
+      linarith
     · intro a
-      rw [point_degree, hcard]
+      rw [full_deg,hcard]
       push_cast
-      nlinarith [mul_nonneg he (show 0 ≤ 3 * (q : ℝ) - 1 by linarith)]
+      nlinarith [mul_nonneg he (show 0 ≤ 3 * (q : ℝ) + 2 - 1 by linarith)]
     · intro a b hab
       rw [hcard]
-      push_cast
-      linarith [lee_lower a b hab]
+      have hl := ext_lower a b hab
+      push_cast at hl ⊢
+      nlinarith [mul_le_mul_of_nonneg_right hc (show (0 : ℝ) ≤ q by linarith)]
   · intro hc
     have hp : 0 < 3*c - 2 := by linarith
     obtain ⟨N,hN⟩ := exists_nat_gt (6*c / (3*c - 2))

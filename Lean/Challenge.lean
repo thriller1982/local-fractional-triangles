@@ -73,8 +73,7 @@ public theorem fractional_nash_williams (A : V → V → Bool) (ha : Simple A)
     Decomposes A (allTriangles A) := by
   sorry
 
-public theorem fractional_sts_threshold (ε c : ℝ) (he : 0 ≤ ε) (_he' : ε < 1)
-    (hne : c ≠ 2 / 3) :
+public theorem fractional_sts_threshold (ε c : ℝ) (he : 0 ≤ ε) (_he' : ε < 1) :
     (∃ N : ℕ, ∀ (W : Type) [Fintype W], N ≤ Fintype.card W →
       ∀ (A : W → W → Bool) (H : W → W → W → Bool),
       Simple A → Permitted A H →
