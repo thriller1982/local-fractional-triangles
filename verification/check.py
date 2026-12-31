@@ -8,15 +8,18 @@ root = Path(__file__).resolve().parents[1]
 lean = root / "Lean"
 targets = {"local_criterion": "Criterion", "factor_sharp": "Sharpness",
            "density_region": "Density", "fractional_nash_williams": "Density",
-           "fractional_sts_threshold": "Sharpness"}
+           "fractional_sts_threshold": "Sharpness",
+           "finite_sts_upper": "Sharpness",
+           "finite_sts_lower": "Sharpness",
+           "finite_sts_six": "Sharpness"}
 names = set(targets)
 allowed = {"propext", "Classical.choice", "Quot.sound"}
 
 
 def check_sources():
     for ext, digest in {
-        "pdf": "e0d01ee1fed59bc70798d094e8e299fd62449cad54cf28348b7625d40dbbc74d",
-        "tex": "71e19610a8dd5465b8649c45cf39d3aff6dd910ba251ffcef6d73f25e621c994",
+        "pdf": "e1ed2b94a7e236e820479aafe423c7dfa30f6243571d7dc410a4d95ca5a1a2f2",
+        "tex": "3f6754b7e127fb1c299b51b0ed5f677a928c859fc3797e26bd0897f37e8bf690",
     }.items():
         if sha256((root / f"local-fractional-triangles.{ext}").read_bytes()).hexdigest() != digest:
             raise SystemExit(f"Release {ext} changed")

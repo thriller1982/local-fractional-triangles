@@ -294,14 +294,14 @@ private theorem ext_lower (a b : Extended q s) (hab : full a b = true) :
     apply Finset.sum_congr rfl
     intro z _
     have eqH : extH a b z = decide (a ≠ b ∧ b ≠ z ∧ z ≠ a) := by
-      cases a <;> cases b <;> simp [extH] at * <;> grind
+      cases a <;> cases b <;> simp [extH] at *
     rw [eqH]
     by_cases h : z = b
     · simp [h,full,hn]
     · simp [full,h,Ne.symm h,hn,ne_comm]
   rw [eq,full_deg]
   simp [Extended,Point]
-  <;> linarith [Nat.cast_nonneg (α := ℝ) q]
+  linarith [Nat.cast_nonneg (α := ℝ) q]
 
 private theorem row_sub {V : Type} [Fintype V] [DecidableEq V] (f : V → ℝ) (a : V) :
     (∑ b, f b * (if full a b then 1 else 0 : ℝ)) = (∑ b, f b) - f a := by
@@ -317,17 +317,18 @@ private theorem ext_no (hq : 1 ≤ q) (hs : s ≤ 2) :
     ¬ Decomposes (full (V := Extended q s)) extH := by
   apply certificate extH extCost
   · intro a b z h
-    have pigeon (i j k : Fin s) : i = j ∨ j = k ∨ k = i := by omega
     cases a <;> cases b <;> cases z <;> simp [extH,lee] at h <;>
-      norm_num [extCost,charge] <;> split_ifs <;> norm_num <;> grind
+      norm_num [extCost,charge] <;> first | (split_ifs <;> norm_num <;> grind) | omega
   · have old (x : Point q) :
         (∑ b : Extended q s, extCost (.inl x) b * (if full (.inl x) b then 1 else 0 : ℝ))
           = 4 - (s : ℝ) := by
       rw [Fintype.sum_sum_type]
       have hr := charge_row x
       simp [adj] at hr
-      simp [extCost,full,mul_assoc, ← Finset.mul_sum]
-      <;> linarith
+      simp [extCost,full]
+      have h := congrArg (fun u : ℝ => 2*u) hr
+      simp only [Finset.mul_sum,mul_ite,mul_zero] at h
+      linarith
     have newrow (i : Fin s) :
         (∑ b : Extended q s, extCost (.inr i) b * (if full (.inr i) b then 1 else 0 : ℝ))
           = -3*(q : ℝ) + 2*s - 2 := by
@@ -395,6 +396,90 @@ public theorem fractional_sts_threshold (ε c : ℝ) (he : 0 ≤ ε) (_he' : ε 
     apply local_criterion A H ha hh
     intro a b hab
     linarith [hk a b hab, max_le (hd a) (hd b)]
+
+private def side (a : Fin 6) : Bool := decide (a.val < 3)
+
+private def sixH (a b z : Fin 6) : Bool :=
+  decide (a ≠ b ∧ b ≠ z ∧ z ≠ a ∧ ¬ (side a = side b ∧ side b = side z))
+
+private def sixCost (a b : Fin 6) : ℝ := if side a = side b then 2 else -1
+
+private theorem six_valid : Permitted (full (V := Fin 6)) sixH := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro a b z
+    apply Bool.eq_iff_iff.mpr
+    simp only [sixH,decide_eq_true_eq]
+    grind
+  · intro a b z
+    apply Bool.eq_iff_iff.mpr
+    simp only [sixH,decide_eq_true_eq]
+    grind
+  · intro a b z h
+    simp only [sixH,decide_eq_true_eq] at h
+    exact decide_eq_true h.1
+
+set_option maxHeartbeats 2000000 in
+private theorem six_lower (a b : Fin 6) (hab : full a b = true) :
+    3 ≤ completions sixH a b := by
+  have h : ∀ x y : Fin 6, full x y = true →
+      3 ≤ ∑ z : Fin 6, if sixH x y z then (1 : ℕ) else 0 := by
+    simp only [Fin.sum_univ_succ]
+    decide
+  unfold completions
+  exact_mod_cast h a b hab
+
+private theorem six_no : ¬ Decomposes (full (V := Fin 6)) sixH := by
+  apply certificate sixH sixCost
+  · intro a b z h
+    simp only [sixH,decide_eq_true_eq] at h
+    unfold sixCost
+    split_ifs <;> norm_num <;> grind
+  · have hr (a : Fin 6) :
+        (∑ b, sixCost a b * (if full a b then 1 else 0 : ℝ)) = 1 := by
+      rw [row_sub]
+      have hd : sixCost a a = 2 := by simp [sixCost]
+      rw [hd,Fin.sum_univ_succ]
+      unfold sixCost
+      cases side a <;> norm_num [Fin.sum_univ_succ,side]
+    simp [hr]
+
+public theorem finite_sts_upper {W : Type} [Fintype W]
+    (A : W → W → Bool) (H : W → W → W → Bool)
+    (ha : Simple A) (hh : Permitted A H)
+    (hk : ∀ a b, A a b = true →
+      2 * ((Fintype.card W : ℝ) - 1) ≤ 3 * completions H a b) :
+    Decomposes A H := by
+  classical
+  have hd (a : W) : degree A a ≤ (Fintype.card W : ℝ) - 1 := by
+    rw [← full_deg a]
+    unfold degree
+    apply Finset.sum_le_sum
+    intro z _
+    by_cases h : a = z
+    · subst z
+      simp [ha.2,full]
+    · cases A a z <;> simp [full,h]
+  apply local_criterion A H ha hh
+  intro a b hab
+  linarith [hk a b hab,max_le (hd a) (hd b)]
+
+public theorem finite_sts_lower (q s : ℕ) (hq : 1 ≤ q) (hs : s ≤ 2) (_hn : 4 ≤ 3*q+s) :
+    ∃ (W : Type) (inst : Fintype W), letI := inst
+      Fintype.card W = 3*q+s ∧
+      ∃ (A : W → W → Bool) (H : W → W → W → Bool),
+        Simple A ∧ Permitted A H ∧ (∀ a b, A a b = true ↔ a ≠ b) ∧
+        (∀ a b, A a b = true → 2*(q : ℝ)-2+s ≤ completions H a b) ∧
+        ¬ Decomposes A H := by
+  refine ⟨Extended q s, inferInstance, by simp [Extended,Point], full, extH,
+    full_simple _, ext_valid q s, ?_, fun a b h => ext_lower a b h, ext_no hq hs⟩
+  intro a b
+  simp [full]
+
+public theorem finite_sts_six :
+    ∃ (A : Fin 6 → Fin 6 → Bool) (H : Fin 6 → Fin 6 → Fin 6 → Bool),
+      Simple A ∧ Permitted A H ∧ (∀ a b, A a b = true ↔ a ≠ b) ∧
+      (∀ a b, A a b = true → 3 ≤ completions H a b) ∧ ¬ Decomposes A H := by
+  exact ⟨full,sixH,full_simple _,six_valid,by simp [full],six_lower,six_no⟩
 
 end
 

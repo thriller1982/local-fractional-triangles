@@ -29,7 +29,7 @@ jobs:
           use-github-cache: "false"
           build: "true"
           build-args: "Challenge Solution"
-      - name: Recheck the solution and audit five declarations
+      - name: Recheck the solution and audit eight declarations
         shell: bash
         working-directory: Lean
         run: |

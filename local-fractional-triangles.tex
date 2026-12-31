@@ -17,7 +17,7 @@ triangle decompositions\par}
 \medskip
 {\large Qingyong Liu}\\[3pt]
 \small \href{https://orcid.org/0009-0005-9968-512X}{ORCID 0009-0005-9968-512X}
-\quad Preprint v1.2.0 \quad 30 December 2026
+\quad Preprint v1.3.0 \quad 31 December 2026
 \end{center}
 
 \begin{abstract}
@@ -29,8 +29,8 @@ This proves the inclusion proposed by Delcourt, Lesgourgues and Postle
 for the region \(4d_1+3d_2\le 1\) and gives a short proof of the
 fractional Nash--Williams theorem. We also establish Lee's conjecture
 that the fractional Steiner triple system threshold is \(2/3\).
-The proof uses a quartic penalty
-on weighted degrees and a local estimate at edges of zero weight.
+We show that equality fails under the \(n-2\) normalization and determine
+the exact finite threshold for \(n\ge4\) not divisible by three.
 \end{abstract}
 
 \section{The local condition}
@@ -269,8 +269,54 @@ For each \(c<2/3\) it therefore gives arbitrarily large counterexamples
 for every allowed \(\varepsilon\).
 \end{proof}
 This improves the upper bound \(0.73\) in \cite[Corollary 1.5]{DLP}.
-The infimum statement does not assert sufficiency at \(c=2/3\)
-for the normalization \(n-2\). It concerns fractional weights only.
+Section~\ref{sec:finite} shows that equality fails for this normalization.
+All statements here concern fractional weights.
+
+\newpage
+\section{Finite orders and the endpoint}\label{sec:finite}
+Let \(f(n)\) be the least nonnegative integer \(d\) such that every
+\(n\)-vertex triple system with \(k_e\ge d\) on each shadow edge
+admits a fractional decomposition of its shadow.
+
+\begin{theorem}\label{thm:finite}
+For \(q\ge1\),
+\[
+ f(3q+1)=2q,\qquad f(3q+2)=2q+1.
+\]
+Also \(f(6)=4\), and \(2q-1\le f(3q)\le 2q\) for \(q\ge3\).
+All these assertions hold equally if the shadow is required to be complete.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:local}, \(f(n)\le\lceil 2(n-1)/3\rceil\).
+For the lower bounds write \(n=3q+s\ge4\), \(0\le s\le2\).
+Extend Lee's construction from Section~4 by adding \(s\) vertices
+and permitting every triple meeting the new set. Thus only triples
+meeting all three original classes are forbidden. A pair from distinct
+original classes has \(2q-2+s\) completions and every other pair
+has \(n-2\). In particular the shadow is complete.
+
+Assign weight \(4\) to edges within an original class, \(-2\) to edges
+between original classes, \(1\) to edges joining old and new vertices,
+and \(-2\) to the edge between new vertices when present.
+A permitted triangle on old vertices has weight \(12\) or \(0\).
+With one new vertex its weight is \(6\) or \(0\), and with two it is \(0\).
+Yet the total edge weight is
+\[
+ 12\binom q2-6q^2+3qs-2\binom s2=-3q(2-s)-s(s-1)<0.
+\]
+A fractional decomposition would express this total as a nonnegative
+combination of triangle weights. Hence \(f(3q+s)\ge 2q-1+s\).
+
+For six vertices partitioned into two triples, forbid just those two
+triples. The minimum codegree is three. Each permitted triangle covers
+exactly one of the six edges within the parts, forcing total triangle
+weight six. Covering all fifteen edges would require weight five.
+\end{proof}
+
+For \(s=2\) the counterexamples have minimum codegree \(2q=2(n-2)/3\).
+Thus the infimum in Corollary~\ref{cor:sts} is never attained, even for
+complete shadows. Determining which of the two bounds holds for
+\(n=3q\), \(q\ge3\), remains open here.
 
 \begin{thebibliography}{9}\small\raggedright
 \bibitem{DP} M. Delcourt and L. Postle.

@@ -6,7 +6,10 @@
     "LocalTriangles.factor_sharp",
     "LocalTriangles.density_region",
     "LocalTriangles.fractional_nash_williams",
-    "LocalTriangles.fractional_sts_threshold"
+    "LocalTriangles.fractional_sts_threshold",
+    "LocalTriangles.finite_sts_upper",
+    "LocalTriangles.finite_sts_lower",
+    "LocalTriangles.finite_sts_six"
   ],
   "definition_names": [],
   "permitted_axioms": [

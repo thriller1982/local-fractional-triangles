@@ -83,6 +83,29 @@ public theorem fractional_sts_threshold (ε c : ℝ) (he : 0 ≤ ε) (_he' : ε 
       Decomposes A H) ↔ 2 / 3 < c := by
   sorry
 
+public theorem finite_sts_upper {W : Type} [Fintype W]
+    (A : W → W → Bool) (H : W → W → W → Bool)
+    (ha : Simple A) (hh : Permitted A H)
+    (hk : ∀ a b, A a b = true →
+      2 * ((Fintype.card W : ℝ) - 1) ≤ 3 * completions H a b) :
+    Decomposes A H := by
+  sorry
+
+public theorem finite_sts_lower (q s : ℕ) (hq : 1 ≤ q) (hs : s ≤ 2) (_hn : 4 ≤ 3*q+s) :
+    ∃ (W : Type) (inst : Fintype W), letI := inst
+      Fintype.card W = 3*q+s ∧
+      ∃ (A : W → W → Bool) (H : W → W → W → Bool),
+        Simple A ∧ Permitted A H ∧ (∀ a b, A a b = true ↔ a ≠ b) ∧
+        (∀ a b, A a b = true → 2*(q : ℝ)-2+s ≤ completions H a b) ∧
+        ¬ Decomposes A H := by
+  sorry
+
+public theorem finite_sts_six :
+    ∃ (A : Fin 6 → Fin 6 → Bool) (H : Fin 6 → Fin 6 → Fin 6 → Bool),
+      Simple A ∧ Permitted A H ∧ (∀ a b, A a b = true ↔ a ≠ b) ∧
+      (∀ a b, A a b = true → 3 ≤ completions H a b) ∧ ¬ Decomposes A H := by
+  sorry
+
 end
 
 end LocalTriangles
