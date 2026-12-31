@@ -5,9 +5,9 @@ authors:
   - family-names: Liu
     given-names: Qingyong
     orcid: "https://orcid.org/0009-0005-9968-512X"
-version: 1.2.0
+version: 1.3.0
 doi: "10.5281/zenodo.25650753"
-date-released: 2026-12-30
+date-released: 2026-12-31
 license: CC-BY-4.0
 preferred-citation:
   type: unpublished
@@ -18,4 +18,4 @@ preferred-citation:
       orcid: "https://orcid.org/0009-0005-9968-512X"
   year: 2026
   doi: "10.5281/zenodo.25650753"
-  notes: "Version 1.2.0 adds the fractional Steiner triple system threshold and its Lean proof. The DOI identifies the series."
+  notes: "Version 1.3.0 adds the fractional Steiner triple system endpoint obstruction and finite codegree bounds. The DOI identifies the series."

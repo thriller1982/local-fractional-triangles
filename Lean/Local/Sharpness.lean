@@ -318,7 +318,7 @@ private theorem ext_no (hq : 1 ≤ q) (hs : s ≤ 2) :
   apply certificate extH extCost
   · intro a b z h
     cases a <;> cases b <;> cases z <;> simp [extH,lee] at h <;>
-      norm_num [extCost,charge] <;> first | (split_ifs <;> norm_num <;> grind) | omega
+      norm_num [extCost,charge] <;> first | (split_ifs <;> norm_num; grind) | omega
   · have old (x : Point q) :
         (∑ b : Extended q s, extCost (.inl x) b * (if full (.inl x) b then 1 else 0 : ℝ))
           = 4 - (s : ℝ) := by
@@ -334,7 +334,7 @@ private theorem ext_no (hq : 1 ≤ q) (hs : s ≤ 2) :
           = -3*(q : ℝ) + 2*s - 2 := by
       rw [row_sub, Fintype.sum_sum_type]
       simp [extCost, Point]
-      <;> ring
+      ring
     rw [Fintype.sum_sum_type]
     simp only [old,newrow,Finset.sum_const,Finset.card_univ,nsmul_eq_mul]
     have hqr : (1 : ℝ) ≤ q := by exact_mod_cast hq
@@ -441,7 +441,8 @@ private theorem six_no : ¬ Decomposes (full (V := Fin 6)) sixH := by
       rw [hd,Fin.sum_univ_succ]
       unfold sixCost
       cases side a <;> norm_num [Fin.sum_univ_succ,side]
-    simp [hr]
+    simp only [hr]
+    norm_num
 
 public theorem finite_sts_upper {W : Type} [Fintype W]
     (A : W → W → Bool) (H : W → W → W → Bool)
